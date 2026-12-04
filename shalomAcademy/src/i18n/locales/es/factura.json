@@ -35,8 +35,8 @@
     "Producto": "Producto"
   },
   "estados": {
-    "Proforma": "Proforma",
-    "Completada": "Facturada",
+    "Proforma": "Pendiente",
+    "Completada": "Pagada",
     "Anulada": "Anulada"
   },
   "personalizacion": {
@@ -59,7 +59,7 @@
     "branch": "Sucursal",
     "client": "Cliente",
     "clientName": "Nombre completo: {{name}}",
-    "clientEmail": "Email: {{email}}",
+    "clientEmail": "Correo electrónico: {{email}}",
     "manager": "Encargado",
     "details": "Detalle de la factura",
     "addProduct": "Agregar producto",

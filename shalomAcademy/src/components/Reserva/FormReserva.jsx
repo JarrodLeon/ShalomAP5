@@ -213,10 +213,26 @@ export function FormReserva() {
               name="id_servicio"
               control={control}
               render={({ field }) => (
-                <Select {...field} labelId="servicio-label" label={t('reserva:form.service')} value={field.value}>
+                <Select
+                  {...field}
+                  labelId="servicio-label"
+                  label={t('reserva:form.service')}
+                  value={field.value}
+                  //Ya seleccionado, el campo muestra solo el nombre
+                  renderValue={(valor) => {
+                    const servicio = servicios.find((s) => Number(s.id_servicio) === Number(valor));
+                    return servicio ? servicio.nombre : '';
+                  }}
+                >
                   {servicios.map((servicio) => (
                     <MenuItem key={servicio.id_servicio} value={Number(servicio.id_servicio)}>
-                      {servicio.nombre}
+                      {/* Nombre y, en pequeño, la tarifa para saberla antes de elegir */}
+                      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', width: '100%', gap: 3 }}>
+                        <span>{servicio.nombre}</span>
+                        <Typography variant="caption" color="text.secondary">
+                          {formatMoneda(servicio.tarifa)}
+                        </Typography>
+                      </Box>
                     </MenuItem>
                   ))}
                 </Select>

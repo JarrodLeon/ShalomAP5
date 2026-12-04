@@ -323,10 +323,25 @@ export function FormFactura() {
                           name={`lineas.${index}.id_item`}
                           control={control}
                           render={({ field: f }) => (
-                            <Select {...f} value={f.value} displayEmpty>
+                            <Select
+                              {...f}
+                              value={f.value}
+                              displayEmpty
+                              //Ya seleccionado, el campo muestra solo el nombre (el precio está en su columna)
+                              renderValue={(valor) => {
+                                const item = itemsDe(tipo).find((i) => idDe(tipo, i) === Number(valor));
+                                return item ? item.nombre : '';
+                              }}
+                            >
                               {itemsDe(tipo).map((item) => (
                                 <MenuItem key={idDe(tipo, item)} value={idDe(tipo, item)}>
-                                  {item.nombre}
+                                  {/* Nombre y, en pequeño, el precio para saberlo antes de elegir */}
+                                  <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', width: '100%', gap: 3 }}>
+                                    <span>{item.nombre}</span>
+                                    <Typography variant="caption" color="text.secondary">
+                                      {formatMoneda(tipo === 'Servicio' ? item.tarifa : item.precio)}
+                                    </Typography>
+                                  </Box>
                                 </MenuItem>
                               ))}
                             </Select>

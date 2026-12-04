@@ -27,6 +27,7 @@ import { EstadoChip } from './EstadoChip';
 
 //Encabezados de la tabla (máximo 4 campos + el enlace al detalle)
 const headCells = [
+  { id: 'id_reserva', numeric: false, label: 'reserva:table.id' },
   { id: 'fecha_cita', numeric: false, label: 'reserva:table.dateTime' },
   { id: 'cliente', numeric: false, label: 'reserva:table.client' },
   { id: 'servicio', numeric: false, label: 'reserva:table.service' },
@@ -146,6 +147,7 @@ export default function TableReservas() {
                 .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
                 .map((row) => (
                   <TableRow hover key={row.id_reserva}>
+                    <TableCell>{row.id_reserva}</TableCell>
                     <TableCell>
                       {formatFecha(row.fecha_cita)}
                       <Typography variant="caption" display="block" color="text.secondary">
@@ -168,12 +170,12 @@ export default function TableReservas() {
                 ))}
               {filtrados.length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={5}>{t('reserva:table.noResults')}</TableCell>
+                  <TableCell colSpan={6}>{t('reserva:table.noResults')}</TableCell>
                 </TableRow>
               )}
               {emptyRows > 0 && (
                 <TableRow style={{ height: 53 * emptyRows }}>
-                  <TableCell colSpan={5} />
+                  <TableCell colSpan={6} />
                 </TableRow>
               )}
             </TableBody>

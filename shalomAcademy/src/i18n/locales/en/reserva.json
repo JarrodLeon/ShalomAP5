@@ -8,7 +8,8 @@
     "create": "Create reservation",
     "filterClient": "Filter by client",
     "filterDate": "Filter by date",
-    "noResults": "No appointments match the filter."
+    "noResults": "No appointments match the filter.",
+    "id": "Reservation no."
   },
   "detail": {
     "title": "Reservation No. {{id}}",

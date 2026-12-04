@@ -35,8 +35,8 @@
     "Producto": "Product"
   },
   "estados": {
-    "Proforma": "Proforma",
-    "Completada": "Invoiced",
+    "Proforma": "Pending",
+    "Completada": "Paid",
     "Anulada": "Voided"
   },
   "personalizacion": {
