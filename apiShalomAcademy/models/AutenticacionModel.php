@@ -1,8 +1,6 @@
 <?php
 /**
- * Autenticación y autorización mediante un token JWT (HS256) firmado con la SECRET_KEY de config.php.
- * El token lo genera el login y la aplicación lo envía en el encabezado X-Token en cada petición.
- * Se implementa sin librerías externas: el token es header.payload.firma, en base64url.
+ * Autenticación 
  */
 class Autenticacion
 {

@@ -27,6 +27,7 @@ require_once "models/SucursalModel.php";
 require_once "models/HorarioModel.php";
 require_once "models/ImagenModel.php";
 require_once "models/MensajesModel.php";
+require_once "models/AutenticacionModel.php";
 
 
 /***--- Agregar todos los controladores*/
