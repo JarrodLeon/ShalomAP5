@@ -2,30 +2,33 @@
 //localhost:81/ShalomAcademy_P5/apiShalomAcademy/reserva
 class reserva
 {
-    //Encargado  
-    private $idEncargado = 2;
-
-    //GET Obtener el historial de reservas de la sucursal del encargado
+    //GET Historial de reservas: el cliente ve las suyas, el encargado las de su sucursal y el administrador todas
     public function index()
     {
+        $usuario = Autenticacion::requerir(array('Cliente', 'Encargado', 'Administrador'));
         try {
             $response = new Response(); //Instanciar la clase de respuesta
             $reservaM = new ReservaModel(); //Instancia del modelo
-            $result = $reservaM->all($this->idEncargado); //Acción del modelo a ejecutar
+            $result = $reservaM->all($usuario); //Acción del modelo a ejecutar
             $response->toJSON($result); //Dar respuesta
+        } catch (InvalidArgumentException $e) {
+            $this->validacion($e);
         } catch (Exception $e) {
             handleException($e);
         }
     }
 
-    //GET Obtener una reserva por su id
+    //GET Obtener una reserva por su id (solo si el usuario puede verla)
     public function get($id)
     {
+        $usuario = Autenticacion::requerir(array('Cliente', 'Encargado', 'Administrador'));
         try {
             $response = new Response();
             $reservaM = new ReservaModel();
-            $result = $reservaM->get($id, $this->idEncargado);
+            $result = $reservaM->get($id, $usuario);
             $response->toJSON($result);
+        } catch (InvalidArgumentException $e) {
+            $this->validacion($e);
         } catch (Exception $e) {
             handleException($e);
         }
@@ -34,10 +37,12 @@ class reserva
     //GET localhost:81/.../reserva/contexto - encargado, sucursal y estado inicial (solo lectura)
     public function contexto()
     {
+        //El encargado sale del token de la sesión: no lo envía ni lo elige el usuario
+        $usuario = Autenticacion::requerir(array('Encargado'));
         try {
             $response = new Response();
             $reservaM = new ReservaModel();
-            $result = $reservaM->contexto($this->idEncargado);
+            $result = $reservaM->contexto($usuario->id);
             $response->toJSON($result);
         } catch (InvalidArgumentException $e) {
             $this->validacion($e);
@@ -49,12 +54,13 @@ class reserva
     //POST Registrar una reserva (crea también su factura proforma)
     public function create()
     {
+        $usuario = Autenticacion::requerir(array('Encargado'));
         try {
             $request = new Request();
             $response = new Response();
             $inputJSON = $request->getJSON();
             $reservaM = new ReservaModel();
-            $result = $reservaM->create($inputJSON, $this->idEncargado);
+            $result = $reservaM->create($inputJSON, $usuario->id);
             $response->toJSON($result);
         } catch (InvalidArgumentException $e) {
             $this->validacion($e);

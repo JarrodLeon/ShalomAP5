@@ -65,6 +65,17 @@ class MensajesModel
         'No hay stock suficiente para uno de los productos seleccionados' => 'There is not enough stock for one of the selected products',
         'La factura seleccionada no existe' => 'The selected invoice does not exist',
         'La factura seleccionada no es una proforma' => 'The selected invoice is not a proforma',
+        // Usuarios y sesión (Avance final)
+        'Debe iniciar sesión para continuar' => 'You must log in to continue',
+        'No tiene permisos para realizar esta acción' => 'You do not have permission to perform this action',
+        'Correo o contraseña incorrectos' => 'Incorrect email or password',
+        'La contraseña es requerida' => 'The password is required',
+        'La contraseña debe tener al menos 8 caracteres' => 'The password must have at least 8 characters',
+        'El teléfono debe tener 8 dígitos' => 'The phone number must have 8 digits',
+        'Ya existe un usuario con ese correo' => 'A user with that email already exists',
+        'Ya existe un usuario con esa identificación' => 'A user with that ID number already exists',
+        'La fecha de nacimiento es requerida' => 'The date of birth is required',
+        'La fecha de nacimiento no es válida' => 'The date of birth is not valid',
         // Imágenes
         'El tipo de imagen no es válido' => 'The image type is not valid',
         'El registro de la imagen no es válido' => 'The image record is not valid',

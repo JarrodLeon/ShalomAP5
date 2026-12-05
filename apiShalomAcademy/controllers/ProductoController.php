@@ -31,6 +31,7 @@ class producto
     //POST Crear un producto
     public function create()
     {
+        Autenticacion::requerir(array('Administrador'));
         try {
             $request = new Request();
             $response = new Response();
@@ -49,6 +50,7 @@ class producto
     //PUT Actualizar un producto
     public function update()
     {
+        Autenticacion::requerir(array('Administrador'));
         try {
             $request = new Request();
             $response = new Response();

@@ -6,6 +6,7 @@ class imagen
     //Recibe un formulario (FormData) con: file (la imagen), tipo ('producto' o 'servicio') e id
     public function create()
     {
+        Autenticacion::requerir(array('Administrador'));
         try {
             $response = new Response();
             $imagenM = new ImagenModel();

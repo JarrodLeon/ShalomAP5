@@ -31,6 +31,7 @@ class sucursal
     //POST Crear una sucursal
     public function create()
     {
+        Autenticacion::requerir(array('Administrador'));
         try {
             $request = new Request();
             $response = new Response();
@@ -48,6 +49,7 @@ class sucursal
     //PUT Actualizar una sucursal
     public function update()
     {
+        Autenticacion::requerir(array('Administrador'));
         try {
             $request = new Request();
             $response = new Response();

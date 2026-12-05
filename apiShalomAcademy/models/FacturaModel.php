@@ -42,16 +42,33 @@ class FacturaModel
         }
     }
 
-    //Historial de facturas de la sucursal del encargado (la más reciente primero)
-    public function all($idEncargado)
+    /**
+     * Filtro de visibilidad según el rol: Cliente = solo sus facturas, Encargado = las de su sucursal,
+     * Administrador = todas. $usuario es el objeto del token (o, por compatibilidad, el id de un encargado).
+     */
+    private function filtroVisibilidad($usuario, $alias = 'f')
     {
+        if (is_numeric($usuario)) {
+            $usuario = (object) array('id' => (int) $usuario, 'rol' => 'Encargado');
+        }
+        if ($usuario->rol === 'Cliente') {
+            return " AND $alias.id_cliente = " . (int) $usuario->id;
+        }
+        if ($usuario->rol === 'Encargado') {
+            return " AND $alias.id_sucursal = " . $this->sucursalDelEncargado($usuario->id);
+        }
+        return ''; //Administrador
+    }
+
+    //Historial de facturas visibles para el usuario (la más reciente primero)
+    public function all($usuario)
+    {
+        $filtro = $this->filtroVisibilidad($usuario);
         try {
-            $idEncargado = (int) $idEncargado;
             $vSQL = "SELECT f.id_factura, f.fecha_emision, f.total, f.estado_factura, u.nombre AS cliente
                      FROM factura f, usuario u
                      WHERE u.id_usuario = f.id_cliente
-                     AND f.id_sucursal = (SELECT e.id_sucursal FROM usuario e
-                                          WHERE e.id_usuario = $idEncargado AND e.id_rol = 2)
+                     $filtro
                      ORDER BY f.fecha_emision DESC;";
             return $this->enlace->ExecuteSQL($vSQL);
         } catch (Exception $e) {
@@ -60,11 +77,11 @@ class FacturaModel
     }
 
     //Obtener una factura completa (encabezado + líneas de servicio y de producto)
-    public function get($id, $idEncargado)
+    public function get($id, $usuario)
     {
+        $id = (int) $id;
+        $filtro = $this->filtroVisibilidad($usuario);
         try {
-            $id = (int) $id;
-            $idEncargado = (int) $idEncargado;
             $vSql = "SELECT f.id_factura, f.fecha_emision, f.subtotal, f.porcentaje_impuesto,
                             f.impuesto, f.total, f.estado_factura, f.id_sucursal,
                             u.id_usuario AS id_cliente,
@@ -79,8 +96,7 @@ class FacturaModel
                      WHERE u.id_usuario = f.id_cliente
                      AND s.id_sucursal = f.id_sucursal
                      AND f.id_factura = $id
-                     AND f.id_sucursal = (SELECT e.id_sucursal FROM usuario e
-                                          WHERE e.id_usuario = $idEncargado AND e.id_rol = 2);";
+                     $filtro;";
             $vResultado = $this->enlace->ExecuteSQL($vSql);
             if (!empty($vResultado)) {
                 $vResultado = $vResultado[0];

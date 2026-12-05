@@ -31,6 +31,7 @@ class servicio
     //POST Crear un servicio
     public function create()
     {
+        Autenticacion::requerir(array('Administrador'));
         try {
             $request = new Request();
             $response = new Response();
@@ -49,6 +50,7 @@ class servicio
     //PUT Actualizar un servicio
     public function update()
     {
+        Autenticacion::requerir(array('Administrador'));
         try {
             $request = new Request();
             $response = new Response();

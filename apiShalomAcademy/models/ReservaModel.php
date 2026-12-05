@@ -44,11 +44,29 @@ class ReservaModel
         }
     }
 
-    //Obtener el historial de citas de la sucursal del encargado (la más reciente primero)
-    public function all($idEncargado)
+    /**
+     * Filtro de visibilidad según el rol: Cliente = solo sus citas, Encargado = las de su sucursal,
+     * Administrador = todas. $usuario es el objeto del token (o, por compatibilidad, el id de un encargado).
+     */
+    private function filtroVisibilidad($usuario, $alias = 'r')
     {
+        if (is_numeric($usuario)) {
+            $usuario = (object) array('id' => (int) $usuario, 'rol' => 'Encargado');
+        }
+        if ($usuario->rol === 'Cliente') {
+            return " AND $alias.id_cliente = " . (int) $usuario->id;
+        }
+        if ($usuario->rol === 'Encargado') {
+            return " AND $alias.id_sucursal = " . $this->sucursalDelEncargado($usuario->id);
+        }
+        return ''; //Administrador
+    }
+
+    //Obtener el historial de citas visibles para el usuario (la más reciente primero)
+    public function all($usuario)
+    {
+        $filtro = $this->filtroVisibilidad($usuario);
         try {
-            $idEncargado = (int) $idEncargado;
             $vSQL = "SELECT r.id_reserva, r.fecha_cita, r.hora_inicio, r.hora_fin,
                             u.nombre AS cliente,
                             s.nombre AS servicio,
@@ -57,8 +75,7 @@ class ReservaModel
                      WHERE u.id_usuario = r.id_cliente
                      AND s.id_servicio = r.id_servicio
                      AND e.id_estado = r.id_estado
-                     AND r.id_sucursal = (SELECT enc.id_sucursal FROM usuario enc
-                                          WHERE enc.id_usuario = $idEncargado AND enc.id_rol = 2)
+                     $filtro
                      ORDER BY r.fecha_cita DESC, r.hora_inicio DESC;";
             return $this->enlace->ExecuteSQL($vSQL);
         } catch (Exception $e) {
@@ -66,12 +83,12 @@ class ReservaModel
         }
     }
 
-    //Obtener el detalle de una cita (solo si pertenece a la sucursal del encargado)
-    public function get($id, $idEncargado)
+    //Obtener el detalle de una cita (solo si el usuario puede verla)
+    public function get($id, $usuario)
     {
+        $id = (int) $id;
+        $filtro = $this->filtroVisibilidad($usuario);
         try {
-            $id = (int) $id;
-            $idEncargado = (int) $idEncargado;
             $vSql = "SELECT r.id_reserva, r.fecha_creacion, r.fecha_cita,
                             r.hora_inicio, r.hora_fin, r.precio_servicio,
                             r.practica_previa, r.condicion_medica, r.objetivo,
@@ -86,8 +103,7 @@ class ReservaModel
                      AND s.id_servicio = r.id_servicio
                      AND e.id_estado = r.id_estado
                      AND r.id_reserva = $id
-                     AND r.id_sucursal = (SELECT enc.id_sucursal FROM usuario enc
-                                          WHERE enc.id_usuario = $idEncargado AND enc.id_rol = 2);";
+                     $filtro;";
             $vResultado = $this->enlace->ExecuteSQL($vSql);
             if (!empty($vResultado)) {
                 return $vResultado[0];
